@@ -1,0 +1,39 @@
+# Byte-compiled / cache
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Virtual environments
+.venv/
+venv/
+env/
+.env
+
+# Tooling
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+coverage.xml
+.coverage
+
+# Editors & OS
+.DS_Store
+.idea/
+.vscode/
+
+# Node/JS leftovers
+node_modules/
+dist/
+build/
+
+# Docker / Compose
+*.pid
+*.log
+
+# Local artifacts
+*.sqlite3
+*.db
+package-lock.json
+pip-wheel-metadata/
+
