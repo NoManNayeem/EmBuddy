@@ -4,8 +4,10 @@ services:
   web:
     build: .
     ports:
-      - "8000:8000"
+      - "${API_PORT:-8000}:8000"
     volumes:
       - .:/app
+    env_file:
+      - .env
     environment:
       - WATCHFILES_FORCE_POLLING=true

@@ -116,8 +116,10 @@
 
 /* Main Card (Overlay) */
 .embuddy-card {
-    width: 380px;
-    height: 550px;
+    width: var(--embuddy-card-width, 380px);
+    height: var(--embuddy-card-height, 550px);
+    max-width: 90vw;
+    max-height: 90vh;
     background: var(--embuddy-bg);
     backdrop-filter: blur(20px) saturate(180%);
     -webkit-backdrop-filter: blur(20px) saturate(180%);
@@ -380,5 +382,40 @@
 @keyframes spin {
     to {
         transform: rotate(360deg);
+    }
+}
+
+/* Responsive Design */
+@media (max-width: 767px) {
+    :host {
+        bottom: 20px;
+        right: 20px;
+        left: 20px;
+        align-items: center;
+    }
+
+    .embuddy-card {
+        width: 100% !important;
+        max-width: 90vw;
+        max-height: 90vh;
+        border-radius: 20px;
+    }
+
+    .embuddy-header {
+        padding: 20px;
+    }
+
+    .embuddy-content {
+        padding: 20px;
+    }
+
+    .embuddy-launcher {
+        width: 56px;
+        height: 56px;
+    }
+
+    .embuddy-launcher svg {
+        width: 28px;
+        height: 28px;
     }
 }

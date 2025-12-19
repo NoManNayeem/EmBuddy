@@ -3,13 +3,23 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from app.schemas import ValidationRequest, ValidationResponse, AnalysisResult
 import random
+import os
+from dotenv import load_dotenv
+
+# Load environment variables from .env file
+load_dotenv()
 
 app = FastAPI(title="EmBuddy API")
 
-# CORS Configuration - Allow all for POC
+# CORS Configuration - Load from environment
+cors_origins = os.getenv("CORS_ORIGINS", "*")
+# Parse comma-separated origins if not wildcard
+if cors_origins != "*":
+    cors_origins = [origin.strip() for origin in cors_origins.split(",")]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=cors_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

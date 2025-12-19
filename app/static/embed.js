@@ -1,7 +1,96 @@
 (function () {
     // Configuration
-    const API_BASE_URL = 'http://localhost:8000';
     const WIDGET_ID = 'embuddy-root';
+    const DEFAULT_WIDTH = 380;
+    const DEFAULT_HEIGHT = 550;
+    const MOBILE_BREAKPOINT = 768;
+
+    // Find the script tag that loaded this widget
+    function findScriptTag() {
+        const scripts = document.getElementsByTagName('script');
+        for (let i = 0; i < scripts.length; i++) {
+            if (scripts[i].src && scripts[i].src.includes('embed.js')) {
+                return scripts[i];
+            }
+        }
+        return null;
+    }
+
+    // Parse configuration with priority: data attributes > config object > defaults
+    function getConfig() {
+        const scriptTag = findScriptTag();
+        const config = {
+            width: DEFAULT_WIDTH,
+            height: DEFAULT_HEIGHT,
+            apiBaseUrl: 'http://localhost:8000'
+        };
+
+        // Priority 1: Data attributes on script tag
+        if (scriptTag) {
+            if (scriptTag.dataset.width) {
+                config.width = parseInt(scriptTag.dataset.width, 10) || DEFAULT_WIDTH;
+            }
+            if (scriptTag.dataset.height) {
+                config.height = parseInt(scriptTag.dataset.height, 10) || DEFAULT_HEIGHT;
+            }
+            if (scriptTag.dataset.apiUrl) {
+                config.apiBaseUrl = scriptTag.dataset.apiUrl;
+            } else if (scriptTag.src) {
+                // Try to extract base URL from script src
+                try {
+                    const url = new URL(scriptTag.src);
+                    config.apiBaseUrl = `${url.protocol}//${url.host}`;
+                } catch (e) {
+                    // Fallback to default
+                }
+            }
+        }
+
+        // Priority 2: Global config object
+        if (window.EmBuddyConfig) {
+            if (window.EmBuddyConfig.width) {
+                config.width = parseInt(window.EmBuddyConfig.width, 10) || config.width;
+            }
+            if (window.EmBuddyConfig.height) {
+                config.height = parseInt(window.EmBuddyConfig.height, 10) || config.height;
+            }
+            if (window.EmBuddyConfig.apiBaseUrl) {
+                config.apiBaseUrl = window.EmBuddyConfig.apiBaseUrl;
+            }
+        }
+
+        return config;
+    }
+
+    // Detect device dimensions and apply responsive logic
+    function getResponsiveDimensions(config) {
+        const viewportWidth = window.innerWidth;
+        const viewportHeight = window.innerHeight;
+        const isMobile = viewportWidth < MOBILE_BREAKPOINT;
+
+        if (isMobile) {
+            // Mobile: Use adaptive sizing with max constraints
+            const maxWidth = Math.min(config.width, viewportWidth * 0.9);
+            const maxHeight = Math.min(config.height, viewportHeight * 0.9);
+            return {
+                width: maxWidth,
+                height: maxHeight,
+                isMobile: true
+            };
+        } else {
+            // Desktop: Use configured or default fixed dimensions
+            return {
+                width: config.width,
+                height: config.height,
+                isMobile: false
+            };
+        }
+    }
+
+    // Get configuration
+    const baseConfig = getConfig();
+    const API_BASE_URL = baseConfig.apiBaseUrl;
+    const dimensions = getResponsiveDimensions(baseConfig);
 
     // Icons (SVGs)
     const ICONS = {
@@ -35,6 +124,16 @@
     const container = document.createElement('div');
     container.className = 'embuddy-container';
     shadow.appendChild(container);
+
+    // Apply dimensions via CSS custom properties
+    const style = document.createElement('style');
+    style.textContent = `
+        :host {
+            --embuddy-card-width: ${dimensions.width}px;
+            --embuddy-card-height: ${dimensions.height}px;
+        }
+    `;
+    shadow.appendChild(style);
 
     container.innerHTML = `
         <div class="embuddy-card" id="card">
@@ -97,6 +196,27 @@
 
     launcher.addEventListener('click', toggleWidget);
     closeBtn.addEventListener('click', toggleWidget);
+
+    // Handle window resize for responsive behavior
+    function handleResize() {
+        const newDimensions = getResponsiveDimensions(baseConfig);
+        const styleElement = shadow.querySelector('style');
+        if (styleElement) {
+            styleElement.textContent = `
+                :host {
+                    --embuddy-card-width: ${newDimensions.width}px;
+                    --embuddy-card-height: ${newDimensions.height}px;
+                }
+            `;
+        }
+    }
+
+    // Throttle resize events
+    let resizeTimeout;
+    window.addEventListener('resize', () => {
+        clearTimeout(resizeTimeout);
+        resizeTimeout = setTimeout(handleResize, 150);
+    });
 
     analyzeBtn.addEventListener('click', async () => {
         const text = inputText.value.trim();

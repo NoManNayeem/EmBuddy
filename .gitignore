@@ -9,6 +9,7 @@ __pycache__/
 venv/
 env/
 .env
+# Note: .env.example is tracked and should be committed
 
 # Tooling
 .mypy_cache/
